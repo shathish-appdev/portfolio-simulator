@@ -17,6 +17,7 @@ const StockPriceChart = StockPriceChartOriginal as any;
 import { yahooFinanceService } from '../services/yahooFinanceService';
 import { CHART_STYLES } from '../constants';
 import { STOCK_CHART_NAVIGATOR, STOCK_CHART_SCROLLBAR } from '../utils/stockChartConfig';
+import { calculateCagr, yearsBetween } from '../utils/calculations/cagr';
 
 type DataPoint = { date: Date; nav: number };
 
@@ -177,12 +178,12 @@ interface SummaryStats {
   startAmountC2: number;
   finalA_cur1: number;
   finalB_cur1: number;
-  returnA_cur1: number;
-  returnB_cur1: number;
+  returnA_cur1: number | null;
+  returnB_cur1: number | null;
   finalA_cur2: number;
   finalB_cur2: number;
-  returnA_cur2: number;
-  returnB_cur2: number;
+  returnA_cur2: number | null;
+  returnB_cur2: number | null;
 }
 
 interface ChartData {
@@ -344,6 +345,14 @@ export default function CrossMarketComparePage(): React.ReactElement {
       }
 
       const last = a_cur1.length - 1;
+      const periodYears = yearsBetween(
+        new Date(commonDates[0] + 'T00:00:00Z'),
+        new Date(commonDates[last] + 'T23:59:59Z'),
+      );
+      const toCagrPct = (invested: number, current: number) => {
+        const cagr = calculateCagr(invested, current, periodYears);
+        return cagr != null ? cagr * 100 : null;
+      };
 
       setMeta({ t1, c1, t2, c2 });
       setRawData1(data1);
@@ -356,12 +365,12 @@ export default function CrossMarketComparePage(): React.ReactElement {
         startAmountC2: amountInC2,
         finalA_cur1: a_cur1[last].nav,
         finalB_cur1: b_cur1[last].nav,
-        returnA_cur1: ((a_cur1[last].nav - amount) / amount) * 100,
-        returnB_cur1: ((b_cur1[last].nav - amount) / amount) * 100,
+        returnA_cur1: toCagrPct(amount, a_cur1[last].nav),
+        returnB_cur1: toCagrPct(amount, b_cur1[last].nav),
         finalA_cur2: a_cur2[last].nav,
         finalB_cur2: b_cur2[last].nav,
-        returnA_cur2: ((a_cur2[last].nav - amountInC2) / amountInC2) * 100,
-        returnB_cur2: ((b_cur2[last].nav - amountInC2) / amountInC2) * 100,
+        returnA_cur2: toCagrPct(amountInC2, a_cur2[last].nav),
+        returnB_cur2: toCagrPct(amountInC2, b_cur2[last].nav),
       });
     } catch (err) {
       console.error(err);
@@ -674,7 +683,7 @@ interface SummaryRow {
   currency: string;
   initialValue: string;
   finalValue: string;
-  returnPct: number;
+  returnPct: number | null;
 }
 
 function InvestmentSummary({
@@ -729,22 +738,26 @@ function InvestmentSummary({
         <LabelSmall color="contentSecondary" $style={{ fontWeight: 600 }}></LabelSmall>
         <LabelSmall color="contentSecondary" $style={{ fontWeight: 600, textAlign: 'right' }}>Initial</LabelSmall>
         <LabelSmall color="contentSecondary" $style={{ fontWeight: 600, textAlign: 'right' }}>Final</LabelSmall>
-        <LabelSmall color="contentSecondary" $style={{ fontWeight: 600, textAlign: 'right' }}>Return</LabelSmall>
+        <LabelSmall color="contentSecondary" $style={{ fontWeight: 600, textAlign: 'right' }}>Annualized</LabelSmall>
 
         {rows.map(row => (
           <div key={row.currency} style={{ display: 'contents' }}>
             <LabelSmall color="contentSecondary">{row.currency}</LabelSmall>
             <LabelSmall $style={{ textAlign: 'right' }}>{row.initialValue}</LabelSmall>
             <LabelSmall $style={{ fontWeight: 700, textAlign: 'right' }}>{row.finalValue}</LabelSmall>
-            <LabelSmall
-              $style={{
-                fontWeight: 700,
-                textAlign: 'right',
-                color: row.returnPct >= 0 ? '#16a34a' : '#dc2626',
-              }}
-            >
-              {formatReturn(row.returnPct)}
-            </LabelSmall>
+            {row.returnPct != null ? (
+              <LabelSmall
+                $style={{
+                  fontWeight: 700,
+                  textAlign: 'right',
+                  color: row.returnPct >= 0 ? '#16a34a' : '#dc2626',
+                }}
+              >
+                {formatReturn(row.returnPct)}
+              </LabelSmall>
+            ) : (
+              <LabelSmall color="contentSecondary" $style={{ textAlign: 'right' }}>—</LabelSmall>
+            )}
           </div>
         ))}
       </Block>

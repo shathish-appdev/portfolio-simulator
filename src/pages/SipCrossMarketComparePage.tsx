@@ -1042,17 +1042,30 @@ export default function SipCrossMarketComparePage(): React.ReactElement {
       const buildSummaryRows = (
         invUsd: Record<string, number>,
         finUsd: Record<string, number>,
-      ): SummaryRow[] =>
-        [...new Set([...Object.keys(invUsd), ...Object.keys(finUsd)])]
+        totalInvested: number,
+        totalFinal: number,
+      ): SummaryRow[] => {
+        const sleeveRows = [...new Set([...Object.keys(invUsd), ...Object.keys(finUsd)])]
           .sort((a, b) => (a === 'USD' ? -1 : b === 'USD' ? 1 : a.localeCompare(b)))
           .map((tc) => {
             const inv = invUsd[tc] ?? 0;
             const fin = finUsd[tc] ?? 0;
             return { label: tc, currency: 'USD', invested: inv, finalValue: fin, returnPct: inv > 0 ? ((fin - inv) / inv) * 100 : 0 };
           });
+        return [
+          ...sleeveRows,
+          {
+            label: 'Portfolio',
+            currency: 'USD',
+            invested: totalInvested,
+            finalValue: totalFinal,
+            returnPct: totalInvested > 0 ? ((totalFinal - totalInvested) / totalInvested) * 100 : 0,
+          },
+        ];
+      };
 
-      const summaryRowsA = buildSummaryRows(investedByTcA_usd, finalByTcA_usd);
-      const summaryRowsB = buildSummaryRows(investedByTcB_usd, finalByTcB_usd);
+      const summaryRowsA = buildSummaryRows(investedByTcA_usd, finalByTcA_usd, totalInvestedA, finalA);
+      const summaryRowsB = buildSummaryRows(investedByTcB_usd, finalByTcB_usd, totalInvestedB, finalB);
 
       // XIRR monthly breakdown — per-ticker buy details + month-end portfolio value
       const buildBreakdown = (
@@ -1205,7 +1218,7 @@ export default function SipCrossMarketComparePage(): React.ReactElement {
               overrides={{ Block: { style: { borderTop: '1px solid #e5e7eb' } } }}
             />
 
-            {/* Summary cards — one row per native currency, no FX conversion */}
+            {/* Summary cards — one row per native currency plus a portfolio total; XIRR is the annualized figure */}
             <Block
               display="grid"
               gridGap="scale400"

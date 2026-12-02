@@ -6,6 +6,7 @@ import { LabelMedium, ParagraphMedium } from 'baseui/typography';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import xirr from 'xirr';
+import { calculateCagr, yearsBetween } from '../utils/calculations/cagr';
 import { StockPortfolioValueChart } from '../components/charts/StockPortfolioValueChart';
 import { StockPortfolioValueNormalizedChart } from '../components/charts/StockPortfolioValueNormalizedChart';
 import { StockPriceChart } from '../components/charts/StockPriceChart';
@@ -594,6 +595,10 @@ export const StockPriceTab: React.FC = () => {
       investDate && valueDate && totalInvestment > 0
         ? safeCalculateXirr(investDate, totalInvestment, valueDate, totalEndValue, { portfolioName: p.name })
         : null;
+    const totalCagr =
+      investDate && valueDate
+        ? calculateCagr(totalInvestment, totalEndValue, yearsBetween(investDate, valueDate))
+        : null;
 
     return {
       portfolio: p,
@@ -601,6 +606,7 @@ export const StockPriceTab: React.FC = () => {
       totalInvestment,
       totalEndValue,
       totalXirr,
+      totalCagr,
       valueData,
     };
   });
@@ -734,6 +740,11 @@ export const StockPriceTab: React.FC = () => {
                       <span style={{ color: result.totalEndValue >= result.totalInvestment ? '#16a34a' : '#dc2626' }}>
                         {' '}({(result.totalEndValue >= result.totalInvestment ? '+' : '')}
                         {(((result.totalEndValue - result.totalInvestment) / result.totalInvestment) * 100).toFixed(1)}%)
+                      </span>
+                    )}
+                    {result.totalCagr != null && (
+                      <span style={{ color: result.totalCagr >= 0 ? '#16a34a' : '#dc2626', marginLeft: '8px' }}>
+                        · Annualized: {(result.totalCagr * 100).toFixed(1)}%
                       </span>
                     )}
                     {result.totalXirr != null && (

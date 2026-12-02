@@ -270,9 +270,7 @@
   { "symbol": "TUR", "name": "iShares MSCI Turkey ETF", "assetType": "etf", "category": "international" },
   { "symbol": "ARGT", "name": "Global X MSCI Argentina ETF", "assetType": "etf", "category": "international" },
   { "symbol": "ECH", "name": "iShares MSCI Chile ETF", "assetType": "etf", "category": "international" },
-  { "symbol": "GXG", "name": "Global X MSCI Colombia ETF", "assetType": "etf", "category": "international" },
   { "symbol": "EPU", "name": "iShares MSCI Peru ETF", "assetType": "etf", "category": "international" },
-  { "symbol": "FM", "name": "iShares MSCI Frontier and Select EM ETF", "assetType": "etf", "category": "international" },
   { "symbol": "VGK", "name": "Vanguard FTSE Europe ETF", "assetType": "etf", "category": "international" },
   { "symbol": "VPL", "name": "Vanguard FTSE Pacific ETF", "assetType": "etf", "category": "international" }
 ]

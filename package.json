@@ -51,6 +51,11 @@
     },
     "transform": {
       "^.+\\.(ts|tsx)$": ["ts-jest", { "diagnostics": false }]
-    }
+    },
+    "reporters": [
+      "default",
+      ["<rootDir>/scripts/jestRunLogger.cjs", { "outputDir": "logs/test-runs", "keep": 50 }]
+    ],
+    "watchPathIgnorePatterns": ["<rootDir>/logs/"]
   }
 }
